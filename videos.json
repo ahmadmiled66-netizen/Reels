@@ -1,0 +1,4 @@
+---
+layout: null
+---
+[{% assign first = true %}{% for f in site.static_files %}{% assign ext = f.extname | downcase %}{% if ext == ".mp4" and f.path contains "/videos/" %}{% unless first %},{% endunless %}{{ f.path | jsonify }}{% assign first = false %}{% endif %}{% endfor %}]
