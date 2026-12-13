@@ -21,11 +21,23 @@
   button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   #sound { width: 36px; height: 36px; background: none; }
   #sound svg { width: 20px; height: 20px; }
+  #start { position: fixed; inset: 0; z-index: 10; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; padding: 24px; text-align: center; }
+  #start[hidden] { display: none; }
+  #start p { font-size: clamp(22px, 7vw, 40px); font-weight: 900; line-height: 1.25; text-shadow: 0 0 18px #fffa; }
+  #start > svg { width: clamp(56px, 18vw, 90px); fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px #fffc); animation: bob 1.2s ease-in-out infinite; }
+  #go { width: 76px; height: 76px; background: #fff; color: #000; box-shadow: 0 0 24px #fff9; }
+  #go svg { width: 34px; height: 34px; fill: currentColor; stroke: none; }
+  @keyframes bob { 50% { transform: translateY(10px); } }
 </style>
 </head>
 <body>
+  <div id="start">
+    <p dir="ltr">When you’re ready,<br>turn up your volume<br>and tap this button!</p>
+    <svg viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></svg>
+    <button id="go" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+  </div>
   <div id="stage">
-    <video id="video" playsinline preload="auto"></video>
+    <video id="video" playsinline loop preload="auto"></video>
     <div id="count" hidden></div>
     <div id="msg">جارٍ التحميل…</div>
   </div>
@@ -45,10 +57,12 @@ preloader.muted = true;
 
 let list = [];
 let i = 0;
+let started = false;
 
 const url = path => path.replace(/^\//, '').split('/').map(encodeURIComponent).join('/');
 
 function play() {
+  if (!started) return;
   video.play().catch(err => {
     if (err.name !== 'NotAllowedError') return;
     // المتصفح يمنع التشغيل التلقائي بالصوت: نشغّل صامتاً
@@ -78,7 +92,6 @@ $('next').onclick = () => show(i + 1);
 $('prev').onclick = () => show(i - 1);
 $('sound').onclick = () => { video.muted = !video.muted; updateSound(); };
 
-video.onended = () => show(i + 1);
 video.onerror = () => { $('msg').textContent = 'تعذّر تشغيل هذا الفيديو (تأكد أن ترميزه H.264)'; };
 video.onplaying = () => {
   $('msg').textContent = '';
@@ -110,7 +123,15 @@ $('stage').onpointerup = e => {
   else video.pause();
 };
 
+// زر البداية: اللمسة تسمح للمتصفح بتشغيل الصوت
+$('go').onclick = () => {
+  started = true;
+  $('start').hidden = true;
+  if (list.length) play();
+};
+
 document.onkeydown = e => {
+  if (!started) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') show(i + 1);
   if (e.key === 'ArrowUp' || e.key === 'ArrowRight') show(i - 1);
 };
