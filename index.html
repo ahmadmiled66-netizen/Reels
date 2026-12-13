@@ -15,10 +15,12 @@
   #bar { height: 14px; cursor: pointer; direction: ltr; display: flex; align-items: center; }
   #bar > div { height: 3px; width: 100%; background: #333; }
   #fill { height: 100%; width: 0; background: #fff; }
-  nav { display: flex; gap: 8px; padding: 4px 12px calc(10px + env(safe-area-inset-bottom)); }
-  button { border: 0; border-radius: 12px; background: #222; color: #fff; font: inherit; font-size: 16px; min-height: 48px; flex: 1; cursor: pointer; }
-  button:active { background: #444; }
-  #sound { flex: 0 0 56px; }
+  nav { display: flex; justify-content: center; align-items: center; gap: 28px; padding: 2px 12px calc(10px + env(safe-area-inset-bottom)); }
+  button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #ffffff1a; color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform .1s, background .1s; }
+  button:active { transform: scale(.88); background: #ffffff38; }
+  button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  #sound { width: 36px; height: 36px; background: none; }
+  #sound svg { width: 20px; height: 20px; }
 </style>
 </head>
 <body>
@@ -29,9 +31,9 @@
   </div>
   <div id="bar"><div><div id="fill"></div></div></div>
   <nav>
-    <button id="prev">السابق</button>
-    <button id="sound" aria-label="الصوت">🔊</button>
-    <button id="next">التالي</button>
+    <button id="prev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="sound" aria-label="الصوت"></button>
+    <button id="next" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   </nav>
 
 <script>
@@ -67,8 +69,10 @@ function show(n) {
 }
 
 function updateSound() {
-  $('sound').textContent = video.muted ? '🔇' : '🔊';
+  const waves = video.muted ? 'M16 9l6 6M22 9l-6 6' : 'M16 8.5a5 5 0 010 7M19 5.5a9 9 0 010 13';
+  $('sound').innerHTML = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM${waves.slice(1)}"/></svg>`;
 }
+updateSound();
 
 $('next').onclick = () => show(i + 1);
 $('prev').onclick = () => show(i - 1);
